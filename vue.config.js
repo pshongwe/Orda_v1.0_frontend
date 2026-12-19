@@ -1,18 +1,10 @@
 const { defineConfig } = require('@vue/cli-service');
-const webpack = require('webpack');
+const { resolveOrdersEndpoint } = require('./config/orders-api.cjs');
+
+// Vue CLI injects VUE_APP_* variables into the browser bundle.
+process.env.VUE_APP_ORDERS_API = resolveOrdersEndpoint(process.env);
 
 module.exports = defineConfig({
-  configureWebpack: {
-    plugins: [
-      new webpack.DefinePlugin({
-        'process.env.VUE_APP_ORDERS_API': JSON.stringify(
-          process.env.ENV === 'prod' || process.env.ENV === 'dev'
-            ? `https://orda-v10-backend-${process.env.ENV}.onrender.com/api/v1/orders`
-            : 'http://localhost:5000/api/v1/orders'
-        )
-      })
-    ]
-  },
   devServer: {
     client: {
       progress: true,
@@ -20,7 +12,7 @@ module.exports = defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
-        changeOrigin: true
+        changeOrigin: true,
       }
     }
   },

@@ -1,6 +1,12 @@
 <template>
   <div id="app">
-    <table>
+    <p v-if="loading" role="status">Loading orders…</p>
+    <div v-else-if="error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" @click="fetchOrders">Retry</button>
+    </div>
+    <p v-else-if="orders.length === 0">No orders yet.</p>
+    <table v-else>
       <thead>
         <tr>
           <th>Order ID</th>
@@ -17,7 +23,7 @@
           <td>{{ order.customer_id }}</td>
           <td>
             <ul>
-              <li v-for="item in order.items" :key="item.item_id">
+              <li v-for="(item, index) in order.items" :key="index">
                 {{ item.quantity }} x {{ item.name }} at ${{ item.price }}
               </li>
             </ul>
@@ -32,30 +38,20 @@
 </template>
 
 <script>
+import { loadOrders } from '../api/order-state.mjs';
+
 export default {
   name: 'OrdaOrders',
   data() {
     return {
-      orders: []
+      orders: [],
+      loading: false,
+      error: ''
     };
   },
   methods: {
     fetchOrders() {
-      console.log('Fetching orders from:', process.env.VUE_APP_ORDERS_API); 
-      
-      const url = new URL(process.env.VUE_APP_ORDERS_API);
-
-      fetch(url.toString())
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
-          return response.json();
-        })
-        .then(data => {
-          this.orders = data;
-        })
-        .catch(error => console.error('Error fetching orders:', error));
+      return loadOrders(this, process.env.VUE_APP_ORDERS_API);
     }
   },
   mounted() {

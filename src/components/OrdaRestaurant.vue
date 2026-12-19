@@ -14,9 +14,9 @@
               <span class="name">{{ product.name }}</span>
               <span class="price">$ {{ product.price }}</span>
               <div class="quantity-area" v-if="product.active">
-                <button :disabled="product.quantity <= 1" @click.stop="product.quantity--">-</button>
+                <button :disabled="submitting || product.quantity <= 1" @click.stop="product.quantity--">-</button>
                 <span class="quantity">{{ product.quantity }}</span>
-                <button @click.stop="product.quantity++">+</button>
+                <button :disabled="submitting" @click.stop="product.quantity++">+</button>
               </div>
             </div>
           </div>
@@ -42,17 +42,30 @@
               </tr>
             </tbody>
           </table>
-          <button @click="submitOrder" class="btn btn-primary">Submit Order</button>
+          <button :disabled="submitting" @click="submitOrder" class="btn btn-primary">
+            {{ submitting ? 'Submitting…' : 'Submit Order' }}
+          </button>
         </section>
       </main>
+      <p v-if="submissionError" role="alert">{{ submissionError }}</p>
+      <p v-if="submittedOrderId" role="status">
+        Order {{ submittedOrderId }} submitted successfully.
+        <router-link to="/orders">View orders</router-link>
+      </p>
     </div> 
   </template>
   
   <script>
+  import { orderTotal } from '../api/orders.mjs';
+  import { submitSelection } from '../api/order-state.mjs';
+
   export default {
     name: 'OrdaRestaurant',
     data() {
       return {
+        submitting: false,
+        submissionError: '',
+        submittedOrderId: '',
         products: [
           {
             "photo": "/img/big-mac.png",
@@ -136,41 +149,15 @@
     },
     methods: {
       toggleActive(product) {
+        if (this.submitting) return;
         product.active = !product.active;
       },
       total() {
-        return this.activeProducts.reduce((acc, product) => {
-          return acc + product.price * product.quantity;
-        }, 0).toFixed(2);
+        return orderTotal(this.activeProducts).toFixed(2);
       },
       submitOrder() {
-        const order = {
-          customer_id: 'c1', // This should be dynamically set
-          items: this.activeProducts.map(product => ({
-            item_id: product.item_id, // This should be the actual item ID
-            name: product.name,
-            quantity: product.quantity,
-            price: product.price
-          })),
-          total: parseFloat(this.total()),
-          date: new Date().toISOString(),
-          status: 'pending'
-        };
-        const url = new URL(process.env.VUE_APP_ORDERS_API);
-        fetch(url.toString(), {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(order)
-        })
-        .then(response => response.json())
-        .then(data => {
-          console.log('Order submitted:', data);
-        })
-        .catch(error => {
-          console.error('Error submitting order:', error);
-        });
+        // Keep the existing demo customer until a customer-selection flow exists.
+        return submitSelection(this, process.env.VUE_APP_ORDERS_API, 'c1');
       }
     }
   }

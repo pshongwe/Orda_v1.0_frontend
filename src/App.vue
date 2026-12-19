@@ -1,5 +1,5 @@
 <template>
-  <img src="@/assets/logo.png" alt="OrdaSys Logo" class="logo" @mouseover="hover = true" @mouseleave="hover = false">
+  <img src="@/assets/logo.png" alt="OrdaSys Logo" class="logo">
   <nav>
     <router-link to="/">Home</router-link> |
     <router-link to="/about">About</router-link> |
