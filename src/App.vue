@@ -1,11 +1,16 @@
 <template>
-  <img src="@/assets/logo.png" alt="OrdaSys Logo" class="logo" @mouseover="hover = true" @mouseleave="hover = false">
+  <img src="@/assets/logo.png" alt="OrdaSys Logo" class="logo">
   <nav>
     <router-link to="/">Home</router-link> |
     <router-link to="/about">About</router-link> |
     <router-link to="/orders">Orders</router-link>
   </nav>
-  <router-view/>
+  <router-view v-slot="{ Component }">
+    <!-- Keep the basket and any pending submission when checking Orders. -->
+    <KeepAlive include="RestaurantView">
+      <component :is="Component"/>
+    </KeepAlive>
+  </router-view>
 </template>
 
 <style>
